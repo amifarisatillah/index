@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Isma’ – Prototipe Aplikasi Istima’ Bahasa Arab</title>
+<meta name="claude:search" content="Prototipe aplikasi mobile belajar menyimak (maharah istima’) bahasa Arab bertema mufradat sekolah. Pengguna mendengar kata Arab, memilih artinya, melihat umpan balik, progres, dan mengatur aksesibilitas. Tampilan ungu pastel seperti aplikasi ponsel.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4effb;--card:#fff;--ink:#2e2442;--mute:#6b5f85;--p1:#cdbcf0;--p2:#7459b8;--onp:#fff;--p3:#e6dcf7;--ok:#2f7d5b;--no:#b3403f;--okbg:#dff3e8;--nobg:#fbe3e3;--ar:30px;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1730;--card:#2a2242;--ink:#f1ebfb;--mute:#b9aed3;--p3:#3b3158;--okbg:#1f4034;--nobg:#4a2626;--p2:#b9a2e6;--onp:#1d1730;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1730;--card:#2a2242;--ink:#f1ebfb;--mute:#b9aed3;--p3:#3b3158;--okbg:#1f4034;--nobg:#4a2626;--p2:#b9a2e6;--onp:#1d1730;color-scheme:dark}
+:root.hc{--bg:#fff;--card:#fff;--ink:#000;--mute:#222;--p1:#4b2a8f;--p2:#3a1d77;--p3:#e9e1ff}
+html,body{height:100%;margin:0}
+*,*:before,*:after{box-sizing:inherit}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,Arial,sans-serif;display:flex;justify-content:center}
+#app{width:100%;max-width:430px;display:flex;flex-direction:column;height:100%}
+main{flex:1;overflow:auto;padding:18px 16px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:18px;margin:16px 0 8px}
+.mute{color:var(--mute);font-size:14px}
+.card{background:var(--card);border-radius:20px;padding:16px;margin:10px 0;box-shadow:0 2px 10px #8a6fc922}
+.hero{background:linear-gradient(135deg,#e3d8f8,#cdbcf0);color:#2e2442;border:0}
+.ar{font-family:Amiri,'Traditional Arabic','Noto Naskh Arabic',FreeSerif,serif;direction:rtl;text-align:center;font-size:var(--ar);line-height:1.8}
+.big{font-size:calc(var(--ar)*2)}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;padding:12px 16px;min-height:48px;background:var(--p3);color:var(--ink)}
+button.pri{background:var(--p2);color:var(--onp);font-weight:600}
+.hero button.pri{background:#5b3fa0;color:#fff}
+button:focus-visible{outline:3px solid var(--p2);outline-offset:2px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{text-align:left;background:var(--card);border:2px solid var(--p3)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.no{background:var(--nobg);border-color:var(--no)}
+.bar{height:12px;background:var(--p3);border-radius:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--p2)}
+nav{display:flex;background:var(--card);border-top:1px solid var(--p3);padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;background:none;border-radius:12px;font-size:13px;padding:6px 2px}
+nav button[aria-current="true"]{background:var(--p3);font-weight:700}
+.lock{opacity:.55}.tag{display:inline-block;background:var(--p3);border-radius:10px;padding:2px 10px;font-size:13px}
+.msg{padding:10px 12px;border-radius:12px;font-size:14px;background:var(--p3);margin-top:8px}
+label.sw{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0}
+input[type=range]{width:100%;accent-color:var(--p2)}
+</style>
+</head>
+<body>
+<div id="app"><main id="v" aria-live="polite"></main>
+<nav id="nav" aria-label="Navigasi utama"></nav></div>
+<script>
+var W=[
+{a:'كِتَابٌ',t:'kitābun',m:'buku',e:'📖',s:'هَذَا كِتَابٌ',st:'hādzā kitābun',sm:'Ini sebuah buku'},
+{a:'قَلَمٌ',t:'qalamun',m:'pena',e:'✏️',s:'هَذَا قَلَمٌ',st:'hādzā qalamun',sm:'Ini sebuah pena'},
+{a:'سَبُّورَةٌ',t:'sabbūratun',m:'papan tulis',e:'📋',s:'هَذِهِ سَبُّورَةٌ',st:'hādzihī sabbūratun',sm:'Ini sebuah papan tulis'},
+{a:'مُدَرِّسٌ',t:'mudarrisun',m:'guru',e:'👨‍🏫',s:'هَذَا مُدَرِّسٌ',st:'hādzā mudarrisun',sm:'Ini seorang guru'},
+{a:'طَالِبٌ',t:'thālibun',m:'siswa',e:'🧑‍🎓',s:'هَذَا طَالِبٌ',st:'hādzā thālibun',sm:'Ini seorang siswa'},
+{a:'حَقِيبَةٌ',t:'haqībatun',m:'tas',e:'🎒',s:'هَذِهِ حَقِيبَةٌ',st:'hādzihī haqībatun',sm:'Ini sebuah tas'}];
+var S={scr:'onb',i:0,slow:true,tr:true,learned:{},q:[],qi:0,score:0,last:null,streak:3},R=document.documentElement,V=document.getElementById('v');
+function shuffle(a){return a.slice().sort(function(){return Math.random()-.5})}
+var voice=null,voiceMsg='';
+function pick(){var vs=speechSynthesis.getVoices?speechSynthesis.getVoices():[];voice=vs.filter(function(x){return /^ar/i.test(x.lang)})[0]||null}
+if('speechSynthesis' in window){pick();speechSynthesis.onvoiceschanged=pick}
+function say(txt){
+ if(!('speechSynthesis' in window)){alert('Perangkat ini belum mendukung suara. Coba Chrome atau Safari.');return}
+ speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(txt);u.lang='ar-SA';if(voice)u.voice=voice;u.rate=S.slow?.65:.9;speechSynthesis.speak(u)}
+function go(s){S.scr=s;render()}
+function nav(){var n=[['home','🏠','Beranda'],['menu','📚','Materi'],['prof','📈','Profil'],['set','⚙️','Atur']];
+ document.getElementById('nav').style.display=S.scr==='onb'?'none':'flex';
+ document.getElementById('nav').innerHTML=n.map(function(x){var on=(S.scr===x[0]||(x[0]==='menu'&&/^(mat|act|fb)$/.test(S.scr)));
+ return '<button aria-current="'+on+'" onclick="go(\''+x[0]+'\')"><span aria-hidden="true">'+x[1]+'</span><br>'+x[2]+'</button>'}).join('')}
+function done(){return Object.keys(S.learned).length}
+var scr={
+onb:function(){return '<div class="card hero" style="text-align:center;margin-top:30px"><div class="ar big">اِسْمَعْ</div><h1>Isma’</h1><p>Latih telinga Arabmu, satu kata setiap hari.</p></div><div class="card"><h2>Pilih tujuanmu</h2><button class="pri" style="width:100%;margin-bottom:8px" onclick="go(\'home\')">Menyimak kosakata sekolah</button><button style="width:100%" onclick="go(\'home\')">Membedakan bunyi mirip (segera)</button><p class="mute">Suara memakai pembaca bahasa Arab di perangkatmu. Tidak perlu akun, tidak ada data yang dikirim.</p></div>'},
+home:function(){return '<h1>أَهْلًا وَسَهْلًا</h1><p class="mute">Ahlan wa sahlan! Siap menyimak hari ini?</p><div class="card hero"><span class="tag" style="color:#2e2442">Level 1 · Di madrasah</span><h2>Lanjutkan belajar</h2><div class="bar" style="background:#2e244222"><i style="width:'+Math.round(done()/W.length*100)+'%;background:#5b3fa0"></i></div><p>'+done()+' dari '+W.length+' kata dikuasai</p><button class="pri" onclick="go(\'mat\')">Mulai menyimak</button></div><div class="grid"><button onclick="go(\'menu\')">📚<br>Menu materi</button><button onclick="startQ()">🎧<br>Kuis dengar</button><button onclick="go(\'prof\')">📈<br>Progres</button><button onclick="go(\'set\')">♿<br>Aksesibilitas</button></div><div class="card">🔥 Runtutan belajar: <b>'+S.streak+' hari</b></div>'},
+menu:function(){return '<h1>Menu Materi</h1><p class="mute">Pilih level belajar.</p><div class="card" onclick="go(\'mat\')" role="button" tabindex="0"><span class="tag">Level 1</span><h2>فِي الْمَدْرَسَةِ <span class="mute" style="font-weight:400">Di madrasah</span></h2><p class="mute">6 kata · menyimak dan memilih arti</p><button class="pri">Buka materi</button></div><div class="card lock"><span class="tag">Level 2 🔒</span><h2>Bunyi yang mirip</h2><p class="mute">س / ص · ت / ط · ح / هـ (segera)</p></div><div class="card lock"><span class="tag">Level 3 🔒</span><h2>Dialog singkat</h2><p class="mute">Menyimak percakapan 20 detik (segera)</p></div>'},
+mat:function(){var w=W[S.i];S.learned[S.i]=1;return '<button onclick="go(\'menu\')">← Kembali</button><p class="mute">Kata '+(S.i+1)+' dari '+W.length+'</p><div class="card"><div class="ar big" lang="ar" dir="rtl">'+w.a+'</div>'+(S.tr?'<p style="text-align:center;margin:0" class="mute"><i>'+w.t+'</i></p>':'')+'<h2 style="text-align:center">'+w.m+' <span aria-hidden="true">'+w.e+'</span></h2><div class="row"><button class="pri" onclick="say(W['+S.i+'].a)">🔊 Dengar</button><button onclick="S.slow=!S.slow;say(W['+S.i+'].a);render()">'+(S.slow?'🐢 Pelan':'🐇 Normal')+'</button></div></div><div class="card"><p class="mute">Contoh kalimat</p><div class="ar" lang="ar" dir="rtl">'+w.s+'</div><p style="text-align:center" class="mute">'+w.sm+'</p><button style="width:100%" onclick="say(W['+S.i+'].s)">🔊 Dengar kalimat</button></div><div class="row"><button '+(S.i?'':'disabled')+' onclick="S.i--;render()">← Sebelumnya</button>'+(S.i<W.length-1?'<button class="pri" onclick="S.i++;render()">Berikutnya →</button>':'<button class="pri" onclick="startQ()">Coba kuis 🎧</button>')+'</div>'},
+act:function(){var w=S.q[S.qi],o=shuffle(W.filter(function(x){return x!==w}).slice(0,3).concat(w));S.opts=S.opts&&S.optQ===S.qi?S.opts:o;S.optQ=S.qi;
+ return '<p class="mute">Soal '+(S.qi+1)+' dari '+S.q.length+'</p><div class="bar"><i style="width:'+(S.qi/S.q.length*100)+'%"></i></div><div class="card" style="text-align:center"><h2>Dengarkan, lalu pilih artinya</h2><button class="pri" style="font-size:20px;width:100%" onclick="say(S.q[S.qi].a)">🔊 Putar suara</button><p class="mute">Bisa diputar ulang sebanyak yang kamu mau.</p></div><div class="grid">'+S.opts.map(function(x,j){return '<button class="opt" onclick="ans('+W.indexOf(x)+')"><span aria-hidden="true">'+x.e+'</span> '+x.m+'</button>'}).join('')+'</div>'},
+fb:function(){var l=S.last;if(l.end)return '<div class="card hero" style="text-align:center;margin-top:30px"><h1>Selesai! 🎉</h1><p style="font-size:34px;margin:0">'+S.score+' / '+S.q.length+'</p><p>'+(S.score>=4?'Mumtaz! Telingamu sudah tajam.':'Bagus, ulangi lagi supaya makin hafal.')+'</p><button class="pri" onclick="startQ()">Main lagi</button> <button class="pri" onclick="go(\'prof\')">Lihat progres</button></div>';
+ var w=l.w;return '<div class="card" style="background:var(--'+(l.ok?'okbg':'nobg')+')"><h1>'+(l.ok?'✅ Benar!':'❌ Belum tepat')+'</h1><div class="ar big" lang="ar" dir="rtl">'+w.a+'</div><p style="text-align:center"><b>'+w.m+'</b>'+(S.tr?' · <i>'+w.t+'</i>':'')+'</p><p>'+(l.ok?'Pendengaranmu tepat.':'Jawabanmu: <b>'+l.pick.m+'</b>. Dengarkan lagi dan bandingkan bunyinya.')+'</p><div class="row"><button onclick="say(\''+w.a+'\')">🔊 Ulangi</button><button class="pri" onclick="next()">Lanjut →</button></div></div>'},
+prof:function(){return '<h1>Profil & Progres</h1><div class="card"><div class="row" style="align-items:center"><div style="font-size:44px;flex:0 0 60px">🧕</div><div><b>Pelajar Isma’</b><div class="mute">Level 1 · Menyimak</div></div></div></div><div class="card"><b>Kata dikuasai</b><div class="bar" style="margin:8px 0"><i style="width:'+Math.round(done()/W.length*100)+'%"></i></div><span class="mute">'+done()+' dari '+W.length+' kata</span></div><div class="grid"><div class="card">🔥<br><b>'+S.streak+'</b> hari</div><div class="card">🎯<br>Skor terakhir <b>'+(S.q.length?S.score+'/'+S.q.length:'–')+'</b></div></div><div class="card"><b>Lencana</b><p style="font-size:28px;margin:6px 0">🌱 '+(done()>=3?'⭐':'<span class="lock">⭐</span>')+' '+(done()>=6?'🏅':'<span class="lock">🏅</span>')+'</p></div>'},
+set:function(){return '<h1>Pengaturan Aksesibilitas</h1><div class="card"><label for="fs"><b>Ukuran huruf Arab</b></label><input id="fs" type="range" min="24" max="48" value="'+parseInt(getComputedStyle(R).getPropertyValue('--ar'))+'" oninput="R.style.setProperty(\'--ar\',this.value+\'px\')"><div class="ar" lang="ar" dir="rtl">بِسْمِ اللَّهِ</div></div><div class="card"><label class="sw">Kontras tinggi<input type="checkbox" '+(R.classList.contains('hc')?'checked':'')+' onchange="R.classList.toggle(\'hc\')"></label><label class="sw">Tampilkan transliterasi<input type="checkbox" '+(S.tr?'checked':'')+' onchange="S.tr=this.checked"></label><label class="sw">Suara pelan (disarankan)<input type="checkbox" '+(S.slow?'checked':'')+' onchange="S.slow=this.checked"></label><label class="sw">Mode gelap<input type="checkbox" onchange="R.setAttribute(\'data-theme\',this.checked?\'dark\':\'light\')"></label></div><div class="msg">Setiap gambar punya label teks, setiap soal punya suara, dan tombol berukuran minimal 48 px.</div>'}};
+function startQ(){S.q=shuffle(W).slice(0,5);S.qi=0;S.score=0;S.opts=null;go('act')}
+function ans(k){var w=S.q[S.qi],ok=W[k]===w;if(ok)S.score++;S.last={ok:ok,w:w,pick:W[k]};S.scr='fb';render()}
+function next(){S.qi++;S.opts=null;if(S.qi>=S.q.length){S.last={end:1};render()}else go('act')}
+function render(){V.innerHTML=scr[S.scr]();nav();V.scrollTop=0}
+render();
+</script>
+</body>
+</html>
